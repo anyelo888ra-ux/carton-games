@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>carton-Games | Arcade & SM64 Studio Hub</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Ruffle Flash Emulator -->
+  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background-color: #fef08a;
+      background-image: radial-gradient(#facc15 2px, transparent 2px);
+      background-size: 24px 24px;
+    }
+    .toon-box {
+      border: 4px solid #18181b;
+      box-shadow: 6px 6px 0px #18181b;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .toon-box:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px #18181b;
+    }
+    .toon-btn {
+      border: 3px solid #18181b;
+      box-shadow: 4px 4px 0px #18181b;
+      transition: all 0.1s ease;
+    }
+    .toon-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #18181b;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="text-zinc-900 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-red-500 border-b-4 border-zinc-900 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 bg-yellow-300 border-3 border-zinc-900 rounded-xl flex items-center justify-center text-2xl shadow-[3px_3px_0px_#18181b]">
+          📦
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold text-white tracking-wide drop-shadow-[2px_2px_0px_#18181b]">
+            carton-Games
+          </h1>
+          <p class="text-xs text-yellow-200 font-semibold uppercase tracking-wider">Arcade & Studio Hub</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap gap-2">
+        <button onclick="switchTab('hub')" id="tab-hub" class="toon-btn bg-yellow-300 hover:bg-yellow-200 px-4 py-1.5 rounded-xl font-bold text-sm">
+          🏠 Inicio & SM64 Hub
+        </button>
+        <button onclick="switchTab('flash')" id="tab-flash" class="toon-btn bg-white hover:bg-zinc-100 px-4 py-1.5 rounded-xl font-bold text-sm">
+          ⚡ Flash (.SWF)
+        </button>
+        <button onclick="switchTab('console')" id="tab-console" class="toon-btn bg-white hover:bg-zinc-100 px-4 py-1.5 rounded-xl font-bold text-sm">
+          🕹️ Consolas & SM64
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-8 flex-1 space-y-8">
+
+    <!-- SECCIÓN 1: HUB PRINCIPAL & HERRAMIENTAS SM64 -->
+    <section id="view-hub" class="space-y-8">
+      <!-- Banner Hero -->
+      <div class="toon-box bg-white rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <span class="inline-block bg-cyan-300 border-2 border-zinc-900 px-3 py-1 rounded-full text-xs font-bold uppercase">
+            🚀 Portal Web Retro + Romhacking Suite
+          </span>
+          <h2 class="text-3xl md:text-4xl font-bold leading-tight">
+            Juega clásicos <span class="text-red-500 underline decoration-4">Flash</span>, emula <span class="text-blue-600 underline decoration-4">Consolas</span> y crea niveles en <span class="text-amber-500 underline decoration-4">SM64</span>.
+          </h2>
+          <p class="text-zinc-700 text-base md:text-lg">
+            Todo directamente desde tu navegador sin instalar plugins ni programas pesados. Carga tus propios archivos <code>.swf</code> o ROMs retro al instante.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="switchTab('console')" class="toon-btn bg-red-500 text-white px-5 py-2.5 rounded-xl font-bold">
+              🎮 Jugar SM64 / Consolas
+            </button>
+            <button onclick="switchTab('flash')" class="toon-btn bg-yellow-300 px-5 py-2.5 rounded-xl font-bold">
+              ⚡ Abrir Reproductor SWF
+            </button>
+          </div>
+        </div>
+        <div class="bg-amber-100 border-4 border-zinc-900 rounded-2xl p-5 text-center w-full md:w-72 shrink-0">
+          <div class="text-5xl mb-2">⭐</div>
+          <p class="font-bold text-lg">SM64 Studio Ready</p>
+          <p class="text-xs text-zinc-600 mt-1">Conexión directa con Editor 64 y TAS Speedrun 64</p>
+        </div>
+      </div>
+
+      <!-- Integraciones Oficiales SM64 -->
+      <div>
+        <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+          <span>🍄</span> Suite de Desarrollo & Speedrun SM64
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Editor 64 -->
+          <div class="toon-box bg-sky-300 rounded-3xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="bg-white border-2 border-zinc-900 px-3 py-0.5 rounded-lg text-xs font-bold">ROMHACKING STUDIO</span>
+                <span class="text-2xl">🛠️</span>
+              </div>
+              <h4 class="text-2xl font-bold">Editor 64</h4>
+              <p class="text-zinc-800 text-sm">
+                Estudio web de desarrollo y edición de niveles para Super Mario 64. Diseña mapas, geometría y objetos directamente en el navegador.
+              </p>
+              <p class="mono text-xs bg-white/80 border-2 border-zinc-900 px-2.5 py-1 rounded-lg truncate">
+                https://sm64.editor-64.duckdns.org/
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <a href="https://sm64.editor-64.duckdns.org/" target="_blank" rel="noopener noreferrer"
+                 class="toon-btn bg-yellow-300 hover:bg-yellow-200 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
+                🚀 Abrir Editor 64
+              </a>
+              <button onclick="openEmbed('Editor 64', 'https://sm64.editor-64.duckdns.org/')"
+                      class="toon-btn bg-white hover:bg-zinc-100 px-4 py-2 rounded-xl font-bold text-sm">
+                🖥️ Vista Integrada
+              </button>
+            </div>
+          </div>
+
+          <!-- TAS Speedrun 64 -->
+          <div class="toon-box bg-emerald-300 rounded-3xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="bg-white border-2 border-zinc-900 px-3 py-0.5 rounded-lg text-xs font-bold">TELEMETRY & TAS</span>
+                <span class="text-2xl">⏱️</span>
+              </div>
+              <h4 class="text-2xl font-bold">TAS Speedrun 64</h4>
+              <p class="text-zinc-800 text-sm">
+                Suite avanzada de telemetría, análisis de velocidad, ángulos y física frame-by-frame para optimizar rutas de speedrun en SM64.
+              </p>
+              <p class="mono text-xs bg-white/80 border-2 border-zinc-900 px-2.5 py-1 rounded-lg truncate">
+                https://tas.speedrun-64.duckdns.org/
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <a href="https://tas.speedrun-64.duckdns.org/" target="_blank" rel="noopener noreferrer"
+                 class="toon-btn bg-yellow-300 hover:bg-yellow-200 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
+                🚀 Abrir TAS Speedrun 64
+              </a>
+              <button onclick="openEmbed('TAS Speedrun 64', 'https://tas.speedrun-64.duckdns.org/')"
+                      class="toon-btn bg-white hover:bg-zinc-100 px-4 py-2 rounded-xl font-bold text-sm">
+                🖥️ Vista Integrada
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Visor Embebido Opcional para las Suites -->
+      <div id="embed-wrapper" class="hidden toon-box bg-zinc-900 rounded-3xl overflow-hidden">
+        <div class="bg-zinc-800 text-white px-4 py-3 flex items-center justify-between border-b-4 border-zinc-950">
+          <span id="embed-title" class="font-bold text-yellow-300">Herramienta SM64</span>
+          <div class="flex gap-2">
+            <button onclick="fullscreenElement('embed-iframe')" class="bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded-lg text-xs font-bold">
+              ⛶ Pantalla Completa
+            </button>
+            <button onclick="closeEmbed()" class="bg-red-500 hover:bg-red-400 px-3 py-1 rounded-lg text-xs font-bold">
+              ✖ Cerrar
+            </button>
+          </div>
+        </div>
+        <iframe id="embed-iframe" src="" class="w-full h-[650px] bg-white" allow="fullscreen; gamepad"></iframe>
+      </div>
+
+      <!-- Accesos Rápidos a Motores -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div onclick="switchTab('flash')" class="cursor-pointer toon-box bg-orange-300 rounded-3xl p-6 flex items-center gap-4">
+          <div class="text-4xl bg-white border-3 border-zinc-900 p-3 rounded-2xl">⚡</div>
+          <div>
+            <h4 class="text-xl font-bold">Emulador Adobe Flash (.SWF)</h4>
+            <p class="text-sm text-zinc-800">Potenciado por Ruffle WebAssembly. Arrastra o selecciona cualquier juego Flash.</p>
+          </div>
+        </div>
+        <div onclick="switchTab('console')" class="cursor-pointer toon-box bg-purple-300 rounded-3xl p-6 flex items-center gap-4">
+          <div class="text-4xl bg-white border-3 border-zinc-900 p-3 rounded-2xl">🕹️</div>
+          <div>
+            <h4 class="text-xl font-bold">Emulador Multi-Consola & SM64</h4>
+            <p class="text-sm text-zinc-800">Soporte para N64 (Super Mario 64), SNES, GBA, NES, Sega Genesis y PS1.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: REPRODUCTOR FLASH (RUFFLE) -->
+    <section id="view-flash" class="hidden space-y-6">
+      <div class="toon-box bg-white rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold">⚡ Reproductor Flash (Ruffle WASM)</h2>
+            <p class="text-sm text-zinc-600">Carga un archivo <code>.swf</code> desde tu equipo o pega una URL directa.</p>
+          </div>
+          <button onclick="fullscreenElement('ruffle-stage')" class="toon-btn bg-yellow-300 px-4 py-2 rounded-xl font-bold text-sm">
+            ⛶ Pantalla Completa
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50 border-3 border-zinc-900 p-4 rounded-2xl">
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1">1. Subir archivo local (.swf)</label>
+            <input type="file" id="swf-file-input" accept=".swf"
+                   class="w-full text-sm bg-white border-2 border-zinc-900 rounded-xl p-2 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1">2. O cargar desde URL (.swf)</label>
+            <div class="flex gap-2">
+              <input type="url" id="swf-url-input" placeholder="https://ejemplo.com/juego.swf"
+                     class="flex-1 text-sm bg-white border-2 border-zinc-900 rounded-xl px-3 py-2" />
+              <button onclick="loadSwfFromUrl()" class="toon-btn bg-red-500 text-white px-4 py-2 rounded-xl font-bold text-sm">
+                Cargar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenedor Ruffle -->
+        <div id="ruffle-stage" class="w-full h-[540px] bg-zinc-900 border-4 border-zinc-900 rounded-2xl flex items-center justify-center overflow-hidden relative">
+          <div id="ruffle-placeholder" class="text-center text-zinc-400 p-6">
+            <p class="text-5xl mb-3">🎞️</p>
+            <p class="font-bold text-lg text-white">Ningún archivo SWF cargado</p>
+            <p class="text-sm">Selecciona un archivo <code>.swf</code> arriba para iniciar Ruffle.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: EMULADOR DE CONSOLAS & SM64 -->
+    <section id="view-console" class="hidden space-y-6">
+      <div class="toon-box bg-white rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold">🕹️ Emulador de Consolas & Super Mario 64</h2>
+            <p class="text-sm text-zinc-600">Elige el sistema, carga tu ROM (ej. <code>Super Mario 64.z64</code>) y juega con teclado o mando.</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="https://sm64.editor-64.duckdns.org/" target="_blank" class="toon-btn bg-sky-300 px-3 py-1.5 rounded-xl font-bold text-xs">
+              🛠️ Editor 64
+            </a>
+            <a href="https://tas.speedrun-64.duckdns.org/" target="_blank" class="toon-btn bg-emerald-300 px-3 py-1.5 rounded-xl font-bold text-xs">
+              ⏱️ TAS 64
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-purple-50 border-3 border-zinc-900 p-4 rounded-2xl">
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1">1. Selecciona Consola</label>
+            <select id="emu-core" class="w-full text-sm bg-white border-2 border-zinc-900 rounded-xl p-2.5 font-bold">
+              <option value="n64">Nintendo 64 / SM64 (.z64, .n64, .v64)</option>
+              <option value="snes">Super Nintendo (.smc, .sfc)</option>
+              <option value="gba">Game Boy Advance (.gba)</option>
+              <option value="nes">Nintendo NES (.nes)</option>
+              <option value="segaMD">Sega Mega Drive / Genesis (.md, .bin)</option>
+              <option value="psx">PlayStation 1 (.bin, .iso, .chd)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1">2. Selecciona tu ROM</label>
+            <input type="file" id="rom-file-input"
+                   class="w-full text-sm bg-white border-2 border-zinc-900 rounded-xl p-2 cursor-pointer" />
+          </div>
+          <div class="flex items-end">
+            <button onclick="startConsoleEmulator()" class="toon-btn w-full bg-red-500 text-white py-2.5 px-4 rounded-xl font-bold">
+              ▶️ Iniciar Emulador
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor EmulatorJS -->
+        <div id="emu-wrapper" class="w-full h-[560px] bg-zinc-900 border-4 border-zinc-900 rounded-2xl flex items-center justify-center overflow-hidden">
+          <div id="emu-placeholder" class="text-center text-zinc-400 p-6">
+            <p class="text-5xl mb-3">🎮</p>
+            <p class="font-bold text-lg text-white">Listo para emular</p>
+            <p class="text-sm max-w-md mx-auto mt-1">
+              Selecciona <strong>Nintendo 64 / SM64</strong>, elige tu archivo <code>.z64</code> o <code>.n64</code> y pulsa <strong>Iniciar Emulador</strong>.
+            </p>
+          </div>
+          <div id="game-display" class="w-full h-full hidden"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-zinc-900 text-white border-t-4 border-zinc-950 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <p class="font-bold text-yellow-300">📦 carton-Games — Arcade & SM64 Studio Hub</p>
+      <div class="flex flex-wrap gap-4 text-zinc-300">
+        <a href="https://sm64.editor-64.duckdns.org/" target="_blank" class="hover:text-yellow-300">Editor 64</a>
+        <span>•</span>
+        <a href="https://tas.speedrun-64.duckdns.org/" target="_blank" class="hover:text-yellow-300">TAS Speedrun 64</a>
+        <span>•</span>
+        <span>Ruffle WASM & EmulatorJS</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Navegación entre pestañas
+    function switchTab(tab) {
+      const views = ['hub', 'flash', 'console'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${v}`);
+        btn.classList.remove('bg-yellow-300');
+        btn.classList.add('bg-white');
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      activeBtn.classList.remove('bg-white');
+      activeBtn.classList.add('bg-yellow-300');
+    }
+
+    // Pantalla completa genérica
+    function fullscreenElement(id) {
+      const el = document.getElementById(id);
+      if (el.requestFullscreen) el.requestFullscreen();
+    }
+
+    // Visor integrado para Editor 64 / TAS Speedrun 64
+    function openEmbed(title, url) {
+      const wrapper = document.getElementById('embed-wrapper');
+      document.getElementById('embed-title').textContent = `🍄 ${title} — ${url}`;
+      document.getElementById('embed-iframe').src = url;
+      wrapper.classList.remove('hidden');
+      wrapper.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeEmbed() {
+      const wrapper = document.getElementById('embed-wrapper');
+      document.getElementById('embed-iframe').src = '';
+      wrapper.classList.add('hidden');
+    }
+
+    // --- RUFFLE FLASH PLAYER ---
+    let rufflePlayer = null;
+
+    function initRufflePlayer() {
+      const stage = document.getElementById('ruffle-stage');
+      stage.innerHTML = '';
+      const ruffle = window.RufflePlayer.newest();
+      rufflePlayer = ruffle.createPlayer();
+      rufflePlayer.style.width = '100%';
+      rufflePlayer.style.height = '100%';
+      stage.appendChild(rufflePlayer);
+    }
+
+    document.getElementById('swf-file-input').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      initRufflePlayer();
+      rufflePlayer.load(url);
+    });
+
+    function loadSwfFromUrl() {
+      const url = document.getElementById('swf-url-input').value.trim();
+      if (!url) return alert('Ingresa una URL válida de un archivo .swf');
+      initRufflePlayer();
+      rufflePlayer.load(url);
+    }
+
+    // --- EMULATORJS (CONSOLAS & SM64) ---
+    function startConsoleEmulator() {
+      const fileInput = document.getElementById('rom-file-input');
+      const core = document.getElementById('emu-core').value;
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert('Por favor selecciona un archivo ROM primero (por ejemplo, Super Mario 64 .z64).');
+        return;
+      }
+
+      const romUrl = URL.createObjectURL(file);
+      document.getElementById('emu-placeholder').classList.add('hidden');
+      const display = document.getElementById('game-display');
+      display.classList.remove('hidden');
+      display.innerHTML = '<div id="game" class="w-full h-full"></div>';
+
+      // Limpiar scripts previos de EmulatorJS si se recarga otra ROM
+      const oldScript = document.getElementById('ejs-loader');
+      if (oldScript) oldScript.remove();
+
+      window.EJS_player = '#game';
+      window.EJS_core = core;
+      window.EJS_gameName = file.name;
+      window.EJS_color = '#ef4444';
+      window.EJS_startOnLoaded = true;
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_gameUrl = romUrl;
+
+      const script = document.createElement('script');
+      script.id = 'ejs-loader';
+      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(script);
+    }
+  </script>
+</body>
+</html>
