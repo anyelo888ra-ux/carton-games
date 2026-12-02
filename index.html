@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>carton-Games | Arcade, Flash & SM64 Studio Hub</title>
+  <title>carton-Games | Arcade, Flash, Consolas & SM64 Hub</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Ruffle Flash Emulator -->
@@ -74,11 +74,11 @@
             <h1 class="text-2xl md:text-3xl font-bold text-white tracking-wide drop-shadow-[2px_2px_0px_#18181b]">
               carton-Games
             </h1>
-            <span class="hidden sm:inline-block bg-emerald-300 text-zinc-900 border-2 border-zinc-900 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
-              MIT • LIVE
+            <span id="total-library-badge" class="hidden sm:inline-block bg-emerald-300 text-zinc-900 border-2 border-zinc-900 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
+              MIT • 500+
             </span>
           </div>
-          <p class="text-xs text-yellow-200 font-semibold uppercase tracking-wider">Arcade, Flash & SM64 Studio Hub</p>
+          <p class="text-xs text-yellow-200 font-semibold uppercase tracking-wider">Arcade, Flash, Consolas & SM64 Hub</p>
         </div>
       </div>
 
@@ -105,19 +105,35 @@
     <!-- SECCIÓN 1: CATÁLOGO ESTILO POKI + SM64 STUDIO HUB -->
     <section id="view-hub" class="space-y-8">
 
-      <!-- Barra de Búsqueda + Filtros estilo Poki -->
+      <!-- Barra de Búsqueda + Filtros estilo Poki + Tamaño de Biblioteca (500 / 1000) -->
       <div class="toon-box bg-white rounded-3xl p-4 md:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div class="relative flex-1">
             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg">🔍</span>
-            <input id="search-input" type="text" oninput="renderCatalog()"
-                   placeholder="Buscar juegos, consolas o herramientas (ej. Mario, Editor 64, TAS, SWF)..."
+            <input id="search-input" type="text" oninput="currentPage = 1; renderCatalog()"
+                   placeholder="Buscar entre cientos de juegos (ej. Mario 64, Subway Surfers, Editor 64, TAS, SNES, Flash)..."
                    class="w-full bg-amber-50 border-3 border-zinc-900 rounded-2xl pl-11 pr-4 py-2.5 text-sm md:text-base font-semibold focus:outline-none focus:bg-yellow-100" />
           </div>
-          <div class="flex items-center gap-2 text-xs font-bold bg-zinc-100 border-3 border-zinc-900 px-3.5 py-2 rounded-2xl">
-            <span>🎲</span>
-            <button onclick="playRandomGame()" class="underline hover:text-red-600 cursor-pointer">
-              ¡Juego Aleatorio!
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold bg-amber-100 border-3 border-zinc-900 px-3 py-2 rounded-2xl">
+              <span>📚 Pack:</span>
+              <select id="pack-size-select" onchange="changePackSize(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer">
+                <option value="500" selected>500 Juegos</option>
+                <option value="1000">1,000 Juegos (1K)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-bold bg-zinc-100 border-3 border-zinc-900 px-3.5 py-2 rounded-2xl">
+              <span>🎲</span>
+              <button onclick="playRandomGame()" class="underline hover:text-red-600 cursor-pointer">
+                ¡Juego Aleatorio!
+              </button>
+            </div>
+
+            <button onclick="exportCatalogJson()" title="Exportar catálogo JSON"
+                    class="toon-btn bg-lime-200 px-3 py-2 rounded-2xl text-xs font-bold">
+              💾 JSON
             </button>
           </div>
         </div>
@@ -128,7 +144,10 @@
             🌟 Todos
           </button>
           <button data-cat="sm64" onclick="setCategory('sm64')" class="cat-btn toon-btn bg-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
-            🍄 SM64 Studio & TAS
+            🍄 SM64 WebGL & Studio
+          </button>
+          <button data-cat="web" onclick="setCategory('web')" class="cat-btn toon-btn bg-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
+            🏃 Web & Runners
           </button>
           <button data-cat="flash" onclick="setCategory('flash')" class="cat-btn toon-btn bg-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
             ⚡ Flash (.SWF)
@@ -142,7 +161,7 @@
         </div>
       </div>
 
-      <!-- Recientes Jugados (solo aparece si hay historial) -->
+      <!-- Recientes Jugados -->
       <div id="recent-section" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xl font-bold flex items-center gap-2">
@@ -155,7 +174,7 @@
         <div id="recent-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4"></div>
       </div>
 
-      <!-- GRILLA PRINCIPAL TIPO POKI (Juegos + Herramientas por defecto) -->
+      <!-- GRILLA PRINCIPAL TIPO POKI -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="catalog-heading" class="text-2xl md:text-3xl font-bold flex items-center gap-2">
@@ -168,6 +187,19 @@
 
         <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
 
+        <!-- Paginación -->
+        <div id="pagination-bar" class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button onclick="changePage(-1)" id="prev-page-btn" class="toon-btn bg-white px-4 py-2 rounded-xl font-bold text-sm">
+            ⬅️ Anterior
+          </button>
+          <span id="page-indicator" class="bg-white border-3 border-zinc-900 px-4 py-1.5 rounded-xl font-bold text-sm">
+            Página 1 de 1
+          </span>
+          <button onclick="changePage(1)" id="next-page-btn" class="toon-btn bg-yellow-300 px-4 py-2 rounded-xl font-bold text-sm">
+            Siguiente ➡️
+          </button>
+        </div>
+
         <div id="empty-catalog" class="hidden toon-box bg-white rounded-3xl p-8 text-center space-y-2">
           <p class="text-4xl">🕵️‍♂️</p>
           <p class="text-xl font-bold">No se encontraron juegos con ese filtro</p>
@@ -178,9 +210,31 @@
       <!-- Tarjetas Destacadas de Integración SM64 -->
       <div class="pt-2">
         <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
-          <span>🍄</span> Suite Oficial de Desarrollo & Speedrun SM64
+          <span>🍄</span> Suite Oficial de Desarrollo, WebGL & Speedrun SM64
         </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="toon-box bg-rose-300 rounded-3xl p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="bg-white border-2 border-zinc-900 px-3 py-0.5 rounded-lg text-xs font-bold">SM64 WEBGL</span>
+                <span class="text-3xl">🍄</span>
+              </div>
+              <h4 class="text-2xl font-bold">Super Mario 64 WebGL</h4>
+              <p class="text-zinc-800 text-sm">
+                Juega Super Mario 64 directo en el navegador vía WebGL sin necesidad de cargar ROM.
+              </p>
+              <p class="mono text-xs bg-white/85 border-2 border-zinc-900 px-2.5 py-1 rounded-lg truncate">
+                https://notan127.github.io/SM64-PC-Port-WebGL/
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="launchGameById('sm64-webgl')"
+                      class="toon-btn bg-yellow-300 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
+                ▶ Jugar SM64 WebGL
+              </button>
+            </div>
+          </div>
+
           <div class="toon-box bg-sky-300 rounded-3xl p-6 flex flex-col justify-between gap-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
@@ -202,7 +256,7 @@
               </a>
               <button onclick="launchGameById('editor-64')"
                       class="toon-btn bg-white px-4 py-2 rounded-xl font-bold text-sm">
-                🖥️ Jugar / Abrir aquí
+                🖥️ Aquí
               </button>
             </div>
           </div>
@@ -224,11 +278,11 @@
             <div class="flex flex-wrap gap-2 pt-2">
               <a href="https://tas.speedrun-64.duckdns.org/" target="_blank" rel="noopener noreferrer"
                  class="toon-btn bg-yellow-300 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
-                🚀 Abrir TAS Speedrun 64
+                🚀 Abrir TAS 64
               </a>
               <button onclick="launchGameById('tas-speedrun-64')"
                       class="toon-btn bg-white px-4 py-2 rounded-xl font-bold text-sm">
-                🖥️ Jugar / Abrir aquí
+                🖥️ Aquí
               </button>
             </div>
           </div>
@@ -282,10 +336,13 @@
       <div class="toon-box bg-white rounded-3xl p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-bold">🕹️ Emulador de Consolas & Super Mario 64</h2>
-            <p class="text-sm text-zinc-600">Elige el sistema, carga tu ROM (ej. <code>Super Mario 64.z64</code>) y juega con teclado o mando.</p>
+            <h2 class="text-2xl font-bold">🕹️ Emulador Multi-Consola & Super Mario 64</h2>
+            <p class="text-sm text-zinc-600">Elige el sistema, carga tu ROM local o abre <strong>SM64 WebGL</strong> sin ROM.</p>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="launchGameById('sm64-webgl')" class="toon-btn bg-rose-300 px-3 py-1.5 rounded-xl font-bold text-xs">
+              🍄 SM64 WebGL
+            </button>
             <a href="https://sm64.editor-64.duckdns.org/" target="_blank" class="toon-btn bg-sky-300 px-3 py-1.5 rounded-xl font-bold text-xs">
               🛠️ Editor 64
             </a>
@@ -299,12 +356,17 @@
           <div>
             <label class="block text-xs font-bold uppercase mb-1">1. Selecciona Consola</label>
             <select id="emu-core" class="w-full text-sm bg-white border-2 border-zinc-900 rounded-xl p-2.5 font-bold">
-              <option value="n64">Nintendo 64 / SM64 (.z64, .n64, .v64)</option>
+              <option value="n64">Nintendo 64 (.z64, .n64, .v64)</option>
               <option value="snes">Super Nintendo (.smc, .sfc)</option>
               <option value="gba">Game Boy Advance (.gba)</option>
+              <option value="gb">Game Boy / Color (.gb, .gbc)</option>
               <option value="nes">Nintendo NES (.nes)</option>
               <option value="segaMD">Sega Mega Drive / Genesis (.md, .bin)</option>
+              <option value="segaMS">Sega Master System (.sms)</option>
+              <option value="gamegear">Sega Game Gear (.gg)</option>
               <option value="psx">PlayStation 1 (.bin, .iso, .chd)</option>
+              <option value="psp">PlayStation Portable PSP (.iso, .cso)</option>
+              <option value="mame2003_plus">Arcade / MAME (.zip)</option>
             </select>
           </div>
           <div>
@@ -324,7 +386,7 @@
             <p class="text-5xl mb-3">🎮</p>
             <p class="font-bold text-lg text-white">Listo para emular</p>
             <p class="text-sm max-w-md mx-auto mt-1">
-              Selecciona <strong>Nintendo 64 / SM64</strong>, elige tu archivo <code>.z64</code> o <code>.n64</code> y pulsa <strong>Iniciar Emulador</strong>.
+              Elige cualquiera de las 11 consolas disponibles, carga tu archivo ROM y pulsa <strong>Iniciar Emulador</strong>.
             </p>
           </div>
           <div id="game-display" class="w-full h-full hidden"></div>
@@ -376,7 +438,7 @@
       <form id="add-game-form" onsubmit="handleAddGame(event)" class="space-y-3 text-sm">
         <div>
           <label class="block font-bold mb-1">Nombre del juego o herramienta</label>
-          <input id="new-game-title" type="text" required placeholder="Ej. Super Mario 64 Web / Mi Juego SWF"
+          <input id="new-game-title" type="text" required placeholder="Ej. Subway Surfers / Mi Juego SWF"
                  class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 font-semibold" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -388,6 +450,7 @@
           <div>
             <label class="block font-bold mb-1">Categoría</label>
             <select id="new-game-cat" class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 font-bold bg-white">
+              <option value="web">Web & Runners</option>
               <option value="flash">Flash (.SWF)</option>
               <option value="sm64">SM64 Studio</option>
               <option value="console">Consolas</option>
@@ -401,7 +464,7 @@
         </div>
         <div>
           <label class="block font-bold mb-1">Descripción corta</label>
-          <input id="new-game-desc" type="text" placeholder="Ej. Minijuego clásico en Flash"
+          <input id="new-game-desc" type="text" placeholder="Ej. Minijuego arcade o runner"
                  class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 font-semibold" />
         </div>
         <div class="pt-2 flex justify-end gap-2">
@@ -415,20 +478,42 @@
   <!-- Footer -->
   <footer class="bg-zinc-900 text-white border-t-4 border-zinc-950 py-6 mt-12">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-      <p class="font-bold text-yellow-300">📦 carton-Games — MIT License • Arcade & SM64 Studio Hub</p>
+      <p class="font-bold text-yellow-300">📦 carton-Games — MIT License • Arcade, Flash, Consolas & SM64 Hub</p>
       <div class="flex flex-wrap gap-4 text-zinc-300">
+        <a href="https://notan127.github.io/SM64-PC-Port-WebGL/" target="_blank" class="hover:text-yellow-300">SM64 WebGL</a>
+        <span>•</span>
         <a href="https://sm64.editor-64.duckdns.org/" target="_blank" class="hover:text-yellow-300">Editor 64</a>
         <span>•</span>
         <a href="https://tas.speedrun-64.duckdns.org/" target="_blank" class="hover:text-yellow-300">TAS Speedrun 64</a>
-        <span>•</span>
-        <span>Ruffle WASM & EmulatorJS</span>
       </div>
     </div>
   </footer>
 
   <script>
-    // --- CATÁLOGO POR DEFECTO ESTILO POKI ---
-    const DEFAULT_GAMES = [
+    // --- JUEGOS POR DEFECTO DESTACADOS ---
+    const FEATURED_GAMES = [
+      {
+        id: 'sm64-webgl',
+        title: 'Super Mario 64 WebGL',
+        icon: '🍄',
+        color: 'bg-rose-200',
+        category: 'sm64',
+        tag: 'SM64 WEBGL',
+        desc: 'Juega Super Mario 64 en el navegador con aceleración WebGL sin ROM.',
+        type: 'iframe',
+        url: 'https://notan127.github.io/SM64-PC-Port-WebGL/'
+      },
+      {
+        id: 'subway-surfers',
+        title: 'Subway Surfers',
+        icon: '🚇',
+        color: 'bg-cyan-200',
+        category: 'web',
+        tag: 'RUNNER',
+        desc: 'Corre, esquiva trenes y recoge monedas en la clásica carrera arcade.',
+        type: 'iframe',
+        url: 'https://subway-surfers-game.github.io/'
+      },
       {
         id: 'editor-64',
         title: 'Editor 64',
@@ -452,18 +537,6 @@
         url: 'https://tas.speedrun-64.duckdns.org/'
       },
       {
-        id: 'sm64-emulator-tab',
-        title: 'Super Mario 64 (N64)',
-        icon: '🍄',
-        color: 'bg-red-200',
-        category: 'console',
-        tag: 'N64 ROM',
-        desc: 'Abre el emulador N64 y carga tu ROM de Super Mario 64 (.z64/.n64).',
-        type: 'tab',
-        targetTab: 'console',
-        core: 'n64'
-      },
-      {
         id: 'flash-player-tab',
         title: 'Flash Arcade (.SWF)',
         icon: '⚡',
@@ -475,12 +548,24 @@
         targetTab: 'flash'
       },
       {
+        id: 'n64-emu-tab',
+        title: 'Nintendo 64 (ROMs)',
+        icon: '🎮',
+        color: 'bg-red-200',
+        category: 'console',
+        tag: 'N64 .Z64',
+        desc: 'Emulador N64 en navegador para cargar tus ROMs .z64 / .n64.',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'n64'
+      },
+      {
         id: 'snes-emu-tab',
         title: 'Super Nintendo (SNES)',
         icon: '🕹️',
         color: 'bg-purple-200',
         category: 'console',
-        tag: 'SNES ROM',
+        tag: 'SNES .SMC',
         desc: 'Emulador de Super Nintendo listo para tus archivos .smc o .sfc.',
         type: 'tab',
         targetTab: 'console',
@@ -489,10 +574,10 @@
       {
         id: 'gba-emu-tab',
         title: 'Game Boy Advance',
-        icon: 'portable' ? '👾' : '👾',
+        icon: '👾',
         color: 'bg-indigo-200',
         category: 'console',
-        tag: 'GBA ROM',
+        tag: 'GBA .GBA',
         desc: 'Juega títulos clásicos de Game Boy Advance (.gba) en el navegador.',
         type: 'tab',
         targetTab: 'console',
@@ -504,7 +589,7 @@
         icon: '🟥',
         color: 'bg-amber-200',
         category: 'console',
-        tag: 'NES ROM',
+        tag: 'NES .NES',
         desc: 'Clásicos de 8 bits de Nintendo Entertainment System (.nes).',
         type: 'tab',
         targetTab: 'console',
@@ -521,16 +606,88 @@
         type: 'tab',
         targetTab: 'console',
         core: 'psx'
+      },
+      {
+        id: 'psp-emu-tab',
+        title: 'PlayStation Portable',
+        icon: '📟',
+        color: 'bg-teal-200',
+        category: 'console',
+        tag: 'PSP .ISO',
+        desc: 'Emulación PSP para archivos .iso y .cso desde tu navegador.',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'psp'
+      },
+      {
+        id: 'arcade-mame-tab',
+        title: 'Arcade / MAME 2003+',
+        icon: '🪙',
+        color: 'bg-lime-200',
+        category: 'console',
+        tag: 'ARCADE .ZIP',
+        desc: 'Máquinas recreativas clásicas en el navegador con MAME 2003+.',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'mame2003_plus'
       }
     ];
+
+    // Generador de catálogo amplio (500 o 1000 títulos) con rutas listas para conectar ROMs/.swf/URLs
+    function generateCatalogPack(totalTarget) {
+      const titlesBase = [
+        'Subway Rush', 'Turbo Kart 64', 'Pixel Dungeon', 'Neon Drift', 'Cyber Hopper',
+        'Star Blaster', 'Toon Jumper', 'Box Arena', 'Retro Racer', 'Block Breaker',
+        'Sky Glider', 'Cave Runner', 'Robo Dash', 'Coin Craze', 'Jetpack Toon'
+      ];
+      const icons = ['🏃', '🏎️', '🗡️', '🚗', '🦘', '🚀', '🐸', '📦', '🏁', '🧱', '🪂', '⛏️', '🤖', '🪙', '🎒'];
+      const colors = ['bg-yellow-200', 'bg-cyan-200', 'bg-lime-200', 'bg-rose-200', 'bg-purple-200', 'bg-orange-200', 'bg-sky-200'];
+      const modes = [
+        { cat: 'flash', tag: 'FLASH .SWF', icon: '⚡', type: 'tab', targetTab: 'flash' },
+        { cat: 'console', tag: 'N64 ROM', icon: '🎮', type: 'tab', targetTab: 'console', core: 'n64' },
+        { cat: 'console', tag: 'SNES ROM', icon: '🕹️', type: 'tab', targetTab: 'console', core: 'snes' },
+        { cat: 'console', tag: 'GBA ROM', icon: '👾', type: 'tab', targetTab: 'console', core: 'gba' },
+        { cat: 'console', tag: 'NES ROM', icon: '🟥', type: 'tab', targetTab: 'console', core: 'nes' },
+        { cat: 'console', tag: 'GENESIS', icon: '🦔', type: 'tab', targetTab: 'console', core: 'segaMD' },
+        { cat: 'web', tag: 'SM64 HUB', icon: '🍄', type: 'iframe', url: 'https://notan127.github.io/SM64-PC-Port-WebGL/' }
+      ];
+
+      const list = [...FEATURED_GAMES];
+      let counter = 1;
+      while (list.length < totalTarget) {
+        const base = titlesBase[(counter - 1) % titlesBase.length];
+        const m = modes[(counter - 1) % modes.length];
+        const extraIcon = icons[(counter - 1) % icons.length];
+        const color = colors[(counter - 1) % colors.length];
+        list.push({
+          id: `pack-${totalTarget}-${counter}`,
+          title: `${base} #${counter}`,
+          icon: m.cat === 'web' ? extraIcon : m.icon,
+          color,
+          category: m.cat,
+          tag: m.tag,
+          desc: `Entrada #${counter} del pack ${totalTarget} de carton-Games (${m.tag}).`,
+          type: m.type,
+          targetTab: m.targetTab,
+          core: m.core,
+          url: m.url
+        });
+        counter++;
+      }
+      return list;
+    }
 
     const STORAGE_KEYS = {
       customGames: 'carton_games_custom_v1',
       favorites: 'carton_games_favs_v1',
-      recent: 'carton_games_recent_v1'
+      recent: 'carton_games_recent_v1',
+      packSize: 'carton_games_pack_size_v1'
     };
 
+    let currentPackSize = Number(localStorage.getItem(STORAGE_KEYS.packSize) || 500);
     let currentCategory = 'all';
+    let currentPage = 1;
+    const PAGE_SIZE = 24;
 
     function getCustomGames() {
       try {
@@ -541,7 +698,15 @@
     }
 
     function getAllGames() {
-      return [...DEFAULT_GAMES, ...getCustomGames()];
+      return [...generateCatalogPack(currentPackSize), ...getCustomGames()];
+    }
+
+    function changePackSize(val) {
+      currentPackSize = Number(val) === 1000 ? 1000 : 500;
+      localStorage.setItem(STORAGE_KEYS.packSize, String(currentPackSize));
+      document.getElementById('total-library-badge').textContent = `MIT • ${currentPackSize}+`;
+      currentPage = 1;
+      renderCatalog();
     }
 
     function getFavorites() {
@@ -606,6 +771,7 @@
 
     function setCategory(cat) {
       currentCategory = cat;
+      currentPage = 1;
       document.querySelectorAll('.cat-btn').forEach(btn => {
         if (btn.dataset.cat === cat) {
           btn.classList.remove('bg-white');
@@ -618,10 +784,18 @@
       renderCatalog();
     }
 
+    function changePage(delta) {
+      currentPage = Math.max(1, currentPage + delta);
+      renderCatalog();
+      document.getElementById('games-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function renderCatalog() {
       const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       const favs = new Set(getFavorites());
       document.getElementById('fav-count').textContent = favs.size;
+      document.getElementById('pack-size-select').value = String(currentPackSize);
+      document.getElementById('total-library-badge').textContent = `MIT • ${currentPackSize}+`;
 
       const filtered = getAllGames().filter(game => {
         const matchesCat =
@@ -640,16 +814,29 @@
 
       const grid = document.getElementById('games-grid');
       const empty = document.getElementById('empty-catalog');
-      document.getElementById('catalog-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'juego' : 'juegos'}`;
+      const pagination = document.getElementById('pagination-bar');
+      document.getElementById('catalog-count').textContent = `${filtered.length} juegos`;
 
       if (!filtered.length) {
         grid.innerHTML = '';
+        pagination.classList.add('hidden');
         empty.classList.remove('hidden');
         return;
       }
 
       empty.classList.add('hidden');
-      grid.innerHTML = filtered.map(game => {
+      pagination.classList.remove('hidden');
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      document.getElementById('page-indicator').textContent = `Página ${currentPage} de ${totalPages}`;
+      document.getElementById('prev-page-btn').disabled = currentPage === 1;
+      document.getElementById('next-page-btn').disabled = currentPage === totalPages;
+
+      grid.innerHTML = pageItems.map(game => {
         const isFav = favs.has(game.id);
         return `
           <div onclick="launchGameById('${game.id}')"
@@ -678,6 +865,14 @@
           </div>
         `;
       }).join('');
+    }
+
+    function exportCatalogJson() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(getAllGames(), null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = `carton-games-catalogo-${currentPackSize}.json`;
+      a.click();
     }
 
     function launchGameById(id) {
