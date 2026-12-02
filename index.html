@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>carton-Games | Arcade & SM64 Studio Hub</title>
+  <title>carton-Games | Arcade, Flash & SM64 Studio Hub</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Ruffle Flash Emulator -->
@@ -19,16 +19,37 @@
     .toon-box {
       border: 4px solid #18181b;
       box-shadow: 6px 6px 0px #18181b;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
     .toon-box:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0px #18181b;
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0px #18181b;
+    }
+    .poki-card {
+      border: 4px solid #18181b;
+      box-shadow: 5px 5px 0px #18181b;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+    }
+    .poki-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 8px 11px 0px #18181b;
+    }
+    .poki-card:hover .poki-play-badge {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .poki-play-badge {
+      opacity: 0;
+      transform: translateY(8px) scale(0.92);
+      transition: all 0.15s ease;
     }
     .toon-btn {
       border: 3px solid #18181b;
       box-shadow: 4px 4px 0px #18181b;
       transition: all 0.1s ease;
+    }
+    .toon-btn:hover {
+      filter: brightness(1.03);
     }
     .toon-btn:active {
       transform: translate(3px, 3px);
@@ -43,160 +64,173 @@
 
   <!-- Navbar -->
   <header class="bg-red-500 border-b-4 border-zinc-900 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 bg-yellow-300 border-3 border-zinc-900 rounded-xl flex items-center justify-center text-2xl shadow-[3px_3px_0px_#18181b]">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('hub')">
+        <div class="w-12 h-12 bg-yellow-300 border-3 border-zinc-900 rounded-2xl flex items-center justify-center text-2xl shadow-[3px_3px_0px_#18181b] rotate-[-3deg]">
           📦
         </div>
         <div>
-          <h1 class="text-2xl md:text-3xl font-bold text-white tracking-wide drop-shadow-[2px_2px_0px_#18181b]">
-            carton-Games
-          </h1>
-          <p class="text-xs text-yellow-200 font-semibold uppercase tracking-wider">Arcade & Studio Hub</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl md:text-3xl font-bold text-white tracking-wide drop-shadow-[2px_2px_0px_#18181b]">
+              carton-Games
+            </h1>
+            <span class="hidden sm:inline-block bg-emerald-300 text-zinc-900 border-2 border-zinc-900 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase">
+              MIT • LIVE
+            </span>
+          </div>
+          <p class="text-xs text-yellow-200 font-semibold uppercase tracking-wider">Arcade, Flash & SM64 Studio Hub</p>
         </div>
       </div>
 
-      <nav class="flex flex-wrap gap-2">
-        <button onclick="switchTab('hub')" id="tab-hub" class="toon-btn bg-yellow-300 hover:bg-yellow-200 px-4 py-1.5 rounded-xl font-bold text-sm">
-          🏠 Inicio & SM64 Hub
+      <nav class="flex flex-wrap items-center gap-2">
+        <button onclick="switchTab('hub')" id="tab-hub" class="toon-btn bg-yellow-300 px-3.5 py-1.5 rounded-xl font-bold text-sm">
+          🕹️ Catálogo Poki
         </button>
-        <button onclick="switchTab('flash')" id="tab-flash" class="toon-btn bg-white hover:bg-zinc-100 px-4 py-1.5 rounded-xl font-bold text-sm">
+        <button onclick="switchTab('flash')" id="tab-flash" class="toon-btn bg-white px-3.5 py-1.5 rounded-xl font-bold text-sm">
           ⚡ Flash (.SWF)
         </button>
-        <button onclick="switchTab('console')" id="tab-console" class="toon-btn bg-white hover:bg-zinc-100 px-4 py-1.5 rounded-xl font-bold text-sm">
-          🕹️ Consolas & SM64
+        <button onclick="switchTab('console')" id="tab-console" class="toon-btn bg-white px-3.5 py-1.5 rounded-xl font-bold text-sm">
+          🎮 Consolas & SM64
+        </button>
+        <button onclick="openAddGameModal()" class="toon-btn bg-cyan-300 px-3.5 py-1.5 rounded-xl font-bold text-sm">
+          ➕ Añadir Juego
         </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-4 py-8 flex-1 space-y-8">
+  <main class="max-w-7xl w-full mx-auto px-4 py-7 flex-1 space-y-8">
 
-    <!-- SECCIÓN 1: HUB PRINCIPAL & HERRAMIENTAS SM64 -->
+    <!-- SECCIÓN 1: CATÁLOGO ESTILO POKI + SM64 STUDIO HUB -->
     <section id="view-hub" class="space-y-8">
-      <!-- Banner Hero -->
-      <div class="toon-box bg-white rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="space-y-3 max-w-2xl">
-          <span class="inline-block bg-cyan-300 border-2 border-zinc-900 px-3 py-1 rounded-full text-xs font-bold uppercase">
-            🚀 Portal Web Retro + Romhacking Suite
-          </span>
-          <h2 class="text-3xl md:text-4xl font-bold leading-tight">
-            Juega clásicos <span class="text-red-500 underline decoration-4">Flash</span>, emula <span class="text-blue-600 underline decoration-4">Consolas</span> y crea niveles en <span class="text-amber-500 underline decoration-4">SM64</span>.
-          </h2>
-          <p class="text-zinc-700 text-base md:text-lg">
-            Todo directamente desde tu navegador sin instalar plugins ni programas pesados. Carga tus propios archivos <code>.swf</code> o ROMs retro al instante.
-          </p>
-          <div class="pt-2 flex flex-wrap gap-3">
-            <button onclick="switchTab('console')" class="toon-btn bg-red-500 text-white px-5 py-2.5 rounded-xl font-bold">
-              🎮 Jugar SM64 / Consolas
-            </button>
-            <button onclick="switchTab('flash')" class="toon-btn bg-yellow-300 px-5 py-2.5 rounded-xl font-bold">
-              ⚡ Abrir Reproductor SWF
+
+      <!-- Barra de Búsqueda + Filtros estilo Poki -->
+      <div class="toon-box bg-white rounded-3xl p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg">🔍</span>
+            <input id="search-input" type="text" oninput="renderCatalog()"
+                   placeholder="Buscar juegos, consolas o herramientas (ej. Mario, Editor 64, TAS, SWF)..."
+                   class="w-full bg-amber-50 border-3 border-zinc-900 rounded-2xl pl-11 pr-4 py-2.5 text-sm md:text-base font-semibold focus:outline-none focus:bg-yellow-100" />
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold bg-zinc-100 border-3 border-zinc-900 px-3.5 py-2 rounded-2xl">
+            <span>🎲</span>
+            <button onclick="playRandomGame()" class="underline hover:text-red-600 cursor-pointer">
+              ¡Juego Aleatorio!
             </button>
           </div>
         </div>
-        <div class="bg-amber-100 border-4 border-zinc-900 rounded-2xl p-5 text-center w-full md:w-72 shrink-0">
-          <div class="text-5xl mb-2">⭐</div>
-          <p class="font-bold text-lg">SM64 Studio Ready</p>
-          <p class="text-xs text-zinc-600 mt-1">Conexión directa con Editor 64 y TAS Speedrun 64</p>
+
+        <!-- Filtros de Categoría -->
+        <div id="category-filters" class="flex flex-wrap gap-2">
+          <button data-cat="all" onclick="setCategory('all')" class="cat-btn toon-btn bg-yellow-300 px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
+            🌟 Todos
+          </button>
+          <button data-cat="sm64" onclick="setCategory('sm64')" class="cat-btn toon-btn bg-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
+            🍄 SM64 Studio & TAS
+          </button>
+          <button data-cat="flash" onclick="setCategory('flash')" class="cat-btn toon-btn bg-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
+            ⚡ Flash (.SWF)
+          </button>
+          <button data-cat="console" onclick="setCategory('console')" class="cat-btn toon-btn bg-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
+            🕹️ Consolas & ROMs
+          </button>
+          <button data-cat="fav" onclick="setCategory('fav')" class="cat-btn toon-btn bg-white px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-bold">
+            ❤️ Favoritos (<span id="fav-count">0</span>)
+          </button>
         </div>
       </div>
 
-      <!-- Integraciones Oficiales SM64 -->
-      <div>
+      <!-- Recientes Jugados (solo aparece si hay historial) -->
+      <div id="recent-section" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xl font-bold flex items-center gap-2">
+            <span>🕒</span> Jugados Recientemente
+          </h3>
+          <button onclick="clearRecent()" class="text-xs font-bold underline text-zinc-700 hover:text-red-600">
+            Limpiar historial
+          </button>
+        </div>
+        <div id="recent-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4"></div>
+      </div>
+
+      <!-- GRILLA PRINCIPAL TIPO POKI (Juegos + Herramientas por defecto) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="catalog-heading" class="text-2xl md:text-3xl font-bold flex items-center gap-2">
+            <span>🔥</span> Juegos & Studios Destacados
+          </h2>
+          <span id="catalog-count" class="bg-zinc-900 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold">
+            0 items
+          </span>
+        </div>
+
+        <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+
+        <div id="empty-catalog" class="hidden toon-box bg-white rounded-3xl p-8 text-center space-y-2">
+          <p class="text-4xl">🕵️‍♂️</p>
+          <p class="text-xl font-bold">No se encontraron juegos con ese filtro</p>
+          <p class="text-sm text-zinc-600">Prueba con otra palabra o añade tu propio juego con el botón <strong>+ Añadir Juego</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Tarjetas Destacadas de Integración SM64 -->
+      <div class="pt-2">
         <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
-          <span>🍄</span> Suite de Desarrollo & Speedrun SM64
+          <span>🍄</span> Suite Oficial de Desarrollo & Speedrun SM64
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          <!-- Editor 64 -->
           <div class="toon-box bg-sky-300 rounded-3xl p-6 flex flex-col justify-between gap-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <span class="bg-white border-2 border-zinc-900 px-3 py-0.5 rounded-lg text-xs font-bold">ROMHACKING STUDIO</span>
-                <span class="text-2xl">🛠️</span>
+                <span class="text-3xl">🛠️</span>
               </div>
               <h4 class="text-2xl font-bold">Editor 64</h4>
               <p class="text-zinc-800 text-sm">
-                Estudio web de desarrollo y edición de niveles para Super Mario 64. Diseña mapas, geometría y objetos directamente en el navegador.
+                Estudio web de desarrollo y edición de niveles para Super Mario 64. Diseña mapas, geometría y objetos en el navegador.
               </p>
-              <p class="mono text-xs bg-white/80 border-2 border-zinc-900 px-2.5 py-1 rounded-lg truncate">
+              <p class="mono text-xs bg-white/85 border-2 border-zinc-900 px-2.5 py-1 rounded-lg truncate">
                 https://sm64.editor-64.duckdns.org/
               </p>
             </div>
             <div class="flex flex-wrap gap-2 pt-2">
               <a href="https://sm64.editor-64.duckdns.org/" target="_blank" rel="noopener noreferrer"
-                 class="toon-btn bg-yellow-300 hover:bg-yellow-200 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
+                 class="toon-btn bg-yellow-300 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
                 🚀 Abrir Editor 64
               </a>
-              <button onclick="openEmbed('Editor 64', 'https://sm64.editor-64.duckdns.org/')"
-                      class="toon-btn bg-white hover:bg-zinc-100 px-4 py-2 rounded-xl font-bold text-sm">
-                🖥️ Vista Integrada
+              <button onclick="launchGameById('editor-64')"
+                      class="toon-btn bg-white px-4 py-2 rounded-xl font-bold text-sm">
+                🖥️ Jugar / Abrir aquí
               </button>
             </div>
           </div>
 
-          <!-- TAS Speedrun 64 -->
           <div class="toon-box bg-emerald-300 rounded-3xl p-6 flex flex-col justify-between gap-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <span class="bg-white border-2 border-zinc-900 px-3 py-0.5 rounded-lg text-xs font-bold">TELEMETRY & TAS</span>
-                <span class="text-2xl">⏱️</span>
+                <span class="text-3xl">⏱️</span>
               </div>
               <h4 class="text-2xl font-bold">TAS Speedrun 64</h4>
               <p class="text-zinc-800 text-sm">
-                Suite avanzada de telemetría, análisis de velocidad, ángulos y física frame-by-frame para optimizar rutas de speedrun en SM64.
+                Suite de telemetría, velocidad, ángulos y física frame-by-frame para optimizar rutas de speedrun en Super Mario 64.
               </p>
-              <p class="mono text-xs bg-white/80 border-2 border-zinc-900 px-2.5 py-1 rounded-lg truncate">
+              <p class="mono text-xs bg-white/85 border-2 border-zinc-900 px-2.5 py-1 rounded-lg truncate">
                 https://tas.speedrun-64.duckdns.org/
               </p>
             </div>
             <div class="flex flex-wrap gap-2 pt-2">
               <a href="https://tas.speedrun-64.duckdns.org/" target="_blank" rel="noopener noreferrer"
-                 class="toon-btn bg-yellow-300 hover:bg-yellow-200 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
+                 class="toon-btn bg-yellow-300 px-4 py-2 rounded-xl font-bold text-sm flex-1 text-center">
                 🚀 Abrir TAS Speedrun 64
               </a>
-              <button onclick="openEmbed('TAS Speedrun 64', 'https://tas.speedrun-64.duckdns.org/')"
-                      class="toon-btn bg-white hover:bg-zinc-100 px-4 py-2 rounded-xl font-bold text-sm">
-                🖥️ Vista Integrada
+              <button onclick="launchGameById('tas-speedrun-64')"
+                      class="toon-btn bg-white px-4 py-2 rounded-xl font-bold text-sm">
+                🖥️ Jugar / Abrir aquí
               </button>
             </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Visor Embebido Opcional para las Suites -->
-      <div id="embed-wrapper" class="hidden toon-box bg-zinc-900 rounded-3xl overflow-hidden">
-        <div class="bg-zinc-800 text-white px-4 py-3 flex items-center justify-between border-b-4 border-zinc-950">
-          <span id="embed-title" class="font-bold text-yellow-300">Herramienta SM64</span>
-          <div class="flex gap-2">
-            <button onclick="fullscreenElement('embed-iframe')" class="bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded-lg text-xs font-bold">
-              ⛶ Pantalla Completa
-            </button>
-            <button onclick="closeEmbed()" class="bg-red-500 hover:bg-red-400 px-3 py-1 rounded-lg text-xs font-bold">
-              ✖ Cerrar
-            </button>
-          </div>
-        </div>
-        <iframe id="embed-iframe" src="" class="w-full h-[650px] bg-white" allow="fullscreen; gamepad"></iframe>
-      </div>
-
-      <!-- Accesos Rápidos a Motores -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div onclick="switchTab('flash')" class="cursor-pointer toon-box bg-orange-300 rounded-3xl p-6 flex items-center gap-4">
-          <div class="text-4xl bg-white border-3 border-zinc-900 p-3 rounded-2xl">⚡</div>
-          <div>
-            <h4 class="text-xl font-bold">Emulador Adobe Flash (.SWF)</h4>
-            <p class="text-sm text-zinc-800">Potenciado por Ruffle WebAssembly. Arrastra o selecciona cualquier juego Flash.</p>
-          </div>
-        </div>
-        <div onclick="switchTab('console')" class="cursor-pointer toon-box bg-purple-300 rounded-3xl p-6 flex items-center gap-4">
-          <div class="text-4xl bg-white border-3 border-zinc-900 p-3 rounded-2xl">🕹️</div>
-          <div>
-            <h4 class="text-xl font-bold">Emulador Multi-Consola & SM64</h4>
-            <p class="text-sm text-zinc-800">Soporte para N64 (Super Mario 64), SNES, GBA, NES, Sega Genesis y PS1.</p>
           </div>
         </div>
       </div>
@@ -233,12 +267,11 @@
           </div>
         </div>
 
-        <!-- Contenedor Ruffle -->
         <div id="ruffle-stage" class="w-full h-[540px] bg-zinc-900 border-4 border-zinc-900 rounded-2xl flex items-center justify-center overflow-hidden relative">
           <div id="ruffle-placeholder" class="text-center text-zinc-400 p-6">
             <p class="text-5xl mb-3">🎞️</p>
             <p class="font-bold text-lg text-white">Ningún archivo SWF cargado</p>
-            <p class="text-sm">Selecciona un archivo <code>.swf</code> arriba para iniciar Ruffle.</p>
+            <p class="text-sm">Selecciona un archivo <code>.swf</code> o abre un juego Flash desde el catálogo.</p>
           </div>
         </div>
       </div>
@@ -286,7 +319,6 @@
           </div>
         </div>
 
-        <!-- Contenedor EmulatorJS -->
         <div id="emu-wrapper" class="w-full h-[560px] bg-zinc-900 border-4 border-zinc-900 rounded-2xl flex items-center justify-center overflow-hidden">
           <div id="emu-placeholder" class="text-center text-zinc-400 p-6">
             <p class="text-5xl mb-3">🎮</p>
@@ -302,10 +334,88 @@
 
   </main>
 
+  <!-- MODAL VISOR UNIFICADO (ESTILO POKI) -->
+  <div id="player-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-xs p-3 md:p-6 flex items-center justify-center">
+    <div id="player-modal-box" class="toon-box bg-zinc-900 w-full max-w-6xl rounded-3xl overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="bg-red-500 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b-4 border-zinc-950">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-game-icon" class="text-2xl">🎮</span>
+          <div>
+            <h4 id="modal-game-title" class="font-bold text-base md:text-lg leading-none">Cargando...</h4>
+            <span id="modal-game-badge" class="text-[11px] text-yellow-200 font-semibold uppercase">carton-Games Player</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer"
+             class="hidden bg-yellow-300 text-zinc-900 border-2 border-zinc-900 px-3 py-1 rounded-xl text-xs font-bold">
+            ↗ Nueva Pestaña
+          </a>
+          <button onclick="fullscreenElement('modal-stage')" class="bg-zinc-800 hover:bg-zinc-700 text-white border-2 border-zinc-950 px-3 py-1 rounded-xl text-xs font-bold">
+            ⛶ Pantalla Completa
+          </button>
+          <button onclick="closePlayerModal()" class="bg-zinc-950 hover:bg-zinc-800 text-white border-2 border-white/20 px-3 py-1 rounded-xl text-xs font-bold">
+            ✖ Cerrar
+          </button>
+        </div>
+      </div>
+
+      <div id="modal-stage" class="w-full h-[68vh] bg-zinc-900 flex items-center justify-center relative overflow-hidden">
+        <iframe id="modal-iframe" src="" class="hidden w-full h-full bg-white border-0" allow="fullscreen; gamepad; autoplay"></iframe>
+        <div id="modal-ruffle" class="hidden w-full h-full flex items-center justify-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA AÑADIR JUEGOS PERSONALIZADOS -->
+  <div id="add-game-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/75 p-4 flex items-center justify-center">
+    <div class="toon-box bg-white w-full max-w-lg rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold">➕ Añadir Juego al Catálogo</h3>
+        <button onclick="closeAddGameModal()" class="toon-btn bg-red-500 text-white px-3 py-1 rounded-xl text-xs font-bold">✖</button>
+      </div>
+      <form id="add-game-form" onsubmit="handleAddGame(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">Nombre del juego o herramienta</label>
+          <input id="new-game-title" type="text" required placeholder="Ej. Super Mario 64 Web / Mi Juego SWF"
+                 class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Logo / Emoji</label>
+            <input id="new-game-icon" type="text" value="👾" maxlength="4"
+                   class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 text-center text-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Categoría</label>
+            <select id="new-game-cat" class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 font-bold bg-white">
+              <option value="flash">Flash (.SWF)</option>
+              <option value="sm64">SM64 Studio</option>
+              <option value="console">Consolas</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">URL del juego (.swf, web o embed)</label>
+          <input id="new-game-url" type="url" required placeholder="https://..."
+                 class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Descripción corta</label>
+          <input id="new-game-desc" type="text" placeholder="Ej. Minijuego clásico en Flash"
+                 class="w-full border-3 border-zinc-900 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddGameModal()" class="toon-btn bg-zinc-200 px-4 py-2 rounded-xl font-bold">Cancelar</button>
+          <button type="submit" class="toon-btn bg-emerald-300 px-5 py-2 rounded-xl font-bold">Guardar en Catálogo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="bg-zinc-900 text-white border-t-4 border-zinc-950 py-6 mt-12">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-      <p class="font-bold text-yellow-300">📦 carton-Games — Arcade & SM64 Studio Hub</p>
+      <p class="font-bold text-yellow-300">📦 carton-Games — MIT License • Arcade & SM64 Studio Hub</p>
       <div class="flex flex-wrap gap-4 text-zinc-300">
         <a href="https://sm64.editor-64.duckdns.org/" target="_blank" class="hover:text-yellow-300">Editor 64</a>
         <span>•</span>
@@ -317,7 +427,391 @@
   </footer>
 
   <script>
-    // Navegación entre pestañas
+    // --- CATÁLOGO POR DEFECTO ESTILO POKI ---
+    const DEFAULT_GAMES = [
+      {
+        id: 'editor-64',
+        title: 'Editor 64',
+        icon: '🛠️',
+        color: 'bg-sky-200',
+        category: 'sm64',
+        tag: 'SM64 STUDIO',
+        desc: 'Estudio web para crear y editar niveles de Super Mario 64.',
+        type: 'iframe',
+        url: 'https://sm64.editor-64.duckdns.org/'
+      },
+      {
+        id: 'tas-speedrun-64',
+        title: 'TAS Speedrun 64',
+        icon: '⏱️',
+        color: 'bg-emerald-200',
+        category: 'sm64',
+        tag: 'SM64 TAS',
+        desc: 'Telemetría, velocidad y física frame-by-frame para SM64.',
+        type: 'iframe',
+        url: 'https://tas.speedrun-64.duckdns.org/'
+      },
+      {
+        id: 'sm64-emulator-tab',
+        title: 'Super Mario 64 (N64)',
+        icon: '🍄',
+        color: 'bg-red-200',
+        category: 'console',
+        tag: 'N64 ROM',
+        desc: 'Abre el emulador N64 y carga tu ROM de Super Mario 64 (.z64/.n64).',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'n64'
+      },
+      {
+        id: 'flash-player-tab',
+        title: 'Flash Arcade (.SWF)',
+        icon: '⚡',
+        color: 'bg-orange-200',
+        category: 'flash',
+        tag: 'RUFFLE WASM',
+        desc: 'Ejecuta tus archivos .swf locales o por URL sin plugins.',
+        type: 'tab',
+        targetTab: 'flash'
+      },
+      {
+        id: 'snes-emu-tab',
+        title: 'Super Nintendo (SNES)',
+        icon: '🕹️',
+        color: 'bg-purple-200',
+        category: 'console',
+        tag: 'SNES ROM',
+        desc: 'Emulador de Super Nintendo listo para tus archivos .smc o .sfc.',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'snes'
+      },
+      {
+        id: 'gba-emu-tab',
+        title: 'Game Boy Advance',
+        icon: 'portable' ? '👾' : '👾',
+        color: 'bg-indigo-200',
+        category: 'console',
+        tag: 'GBA ROM',
+        desc: 'Juega títulos clásicos de Game Boy Advance (.gba) en el navegador.',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'gba'
+      },
+      {
+        id: 'nes-emu-tab',
+        title: 'Nintendo NES',
+        icon: '🟥',
+        color: 'bg-amber-200',
+        category: 'console',
+        tag: 'NES ROM',
+        desc: 'Clásicos de 8 bits de Nintendo Entertainment System (.nes).',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'nes'
+      },
+      {
+        id: 'ps1-emu-tab',
+        title: 'PlayStation 1 (PSX)',
+        icon: '💿',
+        color: 'bg-pink-200',
+        category: 'console',
+        tag: 'PS1 ISO/BIN',
+        desc: 'Emulación de PS1 en el navegador mediante EmulatorJS.',
+        type: 'tab',
+        targetTab: 'console',
+        core: 'psx'
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      customGames: 'carton_games_custom_v1',
+      favorites: 'carton_games_favs_v1',
+      recent: 'carton_games_recent_v1'
+    };
+
+    let currentCategory = 'all';
+
+    function getCustomGames() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.customGames) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function getAllGames() {
+      return [...DEFAULT_GAMES, ...getCustomGames()];
+    }
+
+    function getFavorites() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function toggleFavorite(id, event) {
+      event.stopPropagation();
+      const favs = new Set(getFavorites());
+      if (favs.has(id)) favs.delete(id);
+      else favs.add(id);
+      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify([...favs]));
+      renderCatalog();
+    }
+
+    function getRecent() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function pushRecent(id) {
+      const recent = [id, ...getRecent().filter(item => item !== id)].slice(0, 6);
+      localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(recent));
+      renderRecent();
+    }
+
+    function clearRecent() {
+      localStorage.removeItem(STORAGE_KEYS.recent);
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const recentIds = getRecent();
+      const section = document.getElementById('recent-section');
+      const grid = document.getElementById('recent-grid');
+      const all = getAllGames();
+      const items = recentIds.map(id => all.find(g => g.id === id)).filter(Boolean);
+
+      if (!items.length) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      grid.innerHTML = items.map(game => `
+        <div onclick="launchGameById('${game.id}')"
+             class="poki-card cursor-pointer ${game.color || 'bg-white'} rounded-2xl p-3 flex flex-col items-center text-center gap-1.5">
+          <div class="text-3xl bg-white border-2 border-zinc-900 w-12 h-12 rounded-xl flex items-center justify-center">
+            ${game.icon || '🎮'}
+          </div>
+          <p class="font-bold text-xs line-clamp-1">${game.title}</p>
+        </div>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-yellow-300');
+        } else {
+          btn.classList.remove('bg-yellow-300');
+          btn.classList.add('bg-white');
+        }
+      });
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const favs = new Set(getFavorites());
+      document.getElementById('fav-count').textContent = favs.size;
+
+      const filtered = getAllGames().filter(game => {
+        const matchesCat =
+          currentCategory === 'all' ||
+          (currentCategory === 'fav' && favs.has(game.id)) ||
+          game.category === currentCategory;
+
+        const matchesQuery =
+          !query ||
+          game.title.toLowerCase().includes(query) ||
+          (game.desc || '').toLowerCase().includes(query) ||
+          (game.tag || '').toLowerCase().includes(query);
+
+        return matchesCat && matchesQuery;
+      });
+
+      const grid = document.getElementById('games-grid');
+      const empty = document.getElementById('empty-catalog');
+      document.getElementById('catalog-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'juego' : 'juegos'}`;
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(game => {
+        const isFav = favs.has(game.id);
+        return `
+          <div onclick="launchGameById('${game.id}')"
+               class="poki-card cursor-pointer ${game.color || 'bg-white'} rounded-3xl p-4 flex flex-col justify-between gap-3 relative">
+            <div class="flex items-start justify-between gap-2">
+              <span class="bg-white border-2 border-zinc-900 px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase">
+                ${game.tag || game.category}
+              </span>
+              <button onclick="toggleFavorite('${game.id}', event)"
+                      title="Favorito"
+                      class="bg-white border-2 border-zinc-900 w-8 h-8 rounded-xl flex items-center justify-center text-sm hover:scale-105 transition">
+                ${isFav ? '❤️' : '🤍'}
+              </button>
+            </div>
+
+            <!-- Logo tipo Poki -->
+            <div class="my-1 flex flex-col items-center justify-center bg-white/80 border-3 border-zinc-900 rounded-2xl py-5 px-3 relative">
+              <div class="text-5xl mb-2 drop-shadow-[2px_2px_0px_rgba(0,0,0,0.15)]">${game.icon || '🎮'}</div>
+              <h4 class="font-bold text-lg text-center leading-tight">${game.title}</h4>
+              <span class="poki-play-badge mt-2 bg-red-500 text-white border-2 border-zinc-900 px-3.5 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0px_#18181b]">
+                ▶ JUGAR AHORA
+              </span>
+            </div>
+
+            <p class="text-xs text-zinc-800 font-medium line-clamp-2">${game.desc || ''}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function launchGameById(id) {
+      const game = getAllGames().find(g => g.id === id);
+      if (!game) return;
+      pushRecent(game.id);
+
+      if (game.type === 'tab') {
+        switchTab(game.targetTab || 'hub');
+        if (game.core && document.getElementById('emu-core')) {
+          document.getElementById('emu-core').value = game.core;
+        }
+        return;
+      }
+
+      if (game.type === 'swf' || (game.url && game.url.toLowerCase().endsWith('.swf'))) {
+        openSwfModal(game);
+        return;
+      }
+
+      openIframeModal(game);
+    }
+
+    function playRandomGame() {
+      const list = getAllGames();
+      if (!list.length) return;
+      const random = list[Math.floor(Math.random() * list.length)];
+      launchGameById(random.id);
+    }
+
+    // --- MODAL REPRODUCTOR ---
+    function openIframeModal(game) {
+      const modal = document.getElementById('player-modal');
+      const iframe = document.getElementById('modal-iframe');
+      const ruffleBox = document.getElementById('modal-ruffle');
+      const extLink = document.getElementById('modal-external-link');
+
+      document.getElementById('modal-game-icon').textContent = game.icon || '🎮';
+      document.getElementById('modal-game-title').textContent = game.title;
+      document.getElementById('modal-game-badge').textContent = game.tag || 'carton-Games';
+
+      extLink.href = game.url;
+      extLink.classList.remove('hidden');
+
+      ruffleBox.classList.add('hidden');
+      ruffleBox.innerHTML = '';
+      iframe.classList.remove('hidden');
+      iframe.src = game.url;
+
+      modal.classList.remove('hidden');
+    }
+
+    function openSwfModal(game) {
+      const modal = document.getElementById('player-modal');
+      const iframe = document.getElementById('modal-iframe');
+      const ruffleBox = document.getElementById('modal-ruffle');
+      const extLink = document.getElementById('modal-external-link');
+
+      document.getElementById('modal-game-icon').textContent = game.icon || '⚡';
+      document.getElementById('modal-game-title').textContent = game.title;
+      document.getElementById('modal-game-badge').textContent = 'Ruffle Flash WASM';
+
+      extLink.href = game.url;
+      extLink.classList.remove('hidden');
+
+      iframe.classList.add('hidden');
+      iframe.src = '';
+      ruffleBox.classList.remove('hidden');
+      ruffleBox.innerHTML = '';
+
+      const ruffle = window.RufflePlayer?.newest();
+      if (ruffle) {
+        const player = ruffle.createPlayer();
+        player.style.width = '100%';
+        player.style.height = '100%';
+        ruffleBox.appendChild(player);
+        player.load(game.url);
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closePlayerModal() {
+      const modal = document.getElementById('player-modal');
+      document.getElementById('modal-iframe').src = '';
+      document.getElementById('modal-ruffle').innerHTML = '';
+      modal.classList.add('hidden');
+    }
+
+    // --- MODAL AÑADIR JUEGO ---
+    function openAddGameModal() {
+      document.getElementById('add-game-modal').classList.remove('hidden');
+    }
+
+    function closeAddGameModal() {
+      document.getElementById('add-game-modal').classList.add('hidden');
+    }
+
+    function handleAddGame(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-game-title').value.trim();
+      const icon = document.getElementById('new-game-icon').value.trim() || '👾';
+      const category = document.getElementById('new-game-cat').value;
+      const url = document.getElementById('new-game-url').value.trim();
+      const desc = document.getElementById('new-game-desc').value.trim() || 'Juego añadido al catálogo de carton-Games.';
+
+      if (!title || !url) return;
+
+      const palette = ['bg-yellow-200', 'bg-cyan-200', 'bg-lime-200', 'bg-rose-200', 'bg-fuchsia-200'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const isSwf = category === 'flash' || url.toLowerCase().endsWith('.swf');
+
+      const newGame = {
+        id: 'custom-' + Date.now(),
+        title,
+        icon,
+        color,
+        category,
+        tag: isSwf ? 'FLASH SWF' : category.toUpperCase(),
+        desc,
+        type: isSwf ? 'swf' : 'iframe',
+        url
+      };
+
+      const custom = getCustomGames();
+      custom.push(newGame);
+      localStorage.setItem(STORAGE_KEYS.customGames, JSON.stringify(custom));
+
+      document.getElementById('add-game-form').reset();
+      closeAddGameModal();
+      renderCatalog();
+    }
+
+    // --- NAVEGACIÓN ENTRE PESTAÑAS ---
     function switchTab(tab) {
       const views = ['hub', 'flash', 'console'];
       views.forEach(v => {
@@ -332,25 +826,9 @@
       activeBtn.classList.add('bg-yellow-300');
     }
 
-    // Pantalla completa genérica
     function fullscreenElement(id) {
       const el = document.getElementById(id);
-      if (el.requestFullscreen) el.requestFullscreen();
-    }
-
-    // Visor integrado para Editor 64 / TAS Speedrun 64
-    function openEmbed(title, url) {
-      const wrapper = document.getElementById('embed-wrapper');
-      document.getElementById('embed-title').textContent = `🍄 ${title} — ${url}`;
-      document.getElementById('embed-iframe').src = url;
-      wrapper.classList.remove('hidden');
-      wrapper.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function closeEmbed() {
-      const wrapper = document.getElementById('embed-wrapper');
-      document.getElementById('embed-iframe').src = '';
-      wrapper.classList.add('hidden');
+      if (el && el.requestFullscreen) el.requestFullscreen();
     }
 
     // --- RUFFLE FLASH PLAYER ---
@@ -398,7 +876,6 @@
       display.classList.remove('hidden');
       display.innerHTML = '<div id="game" class="w-full h-full"></div>';
 
-      // Limpiar scripts previos de EmulatorJS si se recarga otra ROM
       const oldScript = document.getElementById('ejs-loader');
       if (oldScript) oldScript.remove();
 
@@ -415,6 +892,18 @@
       script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
       document.body.appendChild(script);
     }
+
+    // Cerrar modales con ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePlayerModal();
+        closeAddGameModal();
+      }
+    });
+
+    // Inicializar catálogo
+    renderCatalog();
+    renderRecent();
   </script>
 </body>
 </html>
